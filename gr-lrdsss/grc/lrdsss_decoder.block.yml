@@ -1,0 +1,59 @@
+id: lrdsss_decoder
+label: decoder
+category: "[lrdsss]"
+
+templates:
+  imports: from gnuradio import lrdsss
+  make: lrdsss.decoder(${search_peaks_shift}, ${pll_bw}, ${parity_pos}, ${plcp_seed}, ${corr_thr}, ${fourxbarker_pat}, ${require_crc}, ${payload_hex_contains}, ${scan_fine_span})
+
+parameters:
+  - id: search_peaks_shift
+    label: Search peaks shift
+    dtype: int
+    default: 10
+  - id: pll_bw
+    label: PLL BW
+    dtype: float
+    default: 0.035
+  - id: parity_pos
+    label: Parity bit index
+    dtype: int
+    default: 31
+  - id: plcp_seed
+    label: PLCP seed
+    dtype: int
+    default: 0x7F
+  - id: corr_thr
+    label: Corr threshold
+    dtype: float
+    default: 0.64
+  - id: fourxbarker_pat
+    label: 4x Barker pattern
+    dtype: string
+    default: "+--+"
+  - id: require_crc
+    label: Require CRC
+    dtype: bool
+    default: false
+  - id: payload_hex_contains
+    label: Emit only if payload hex contains
+    dtype: string
+    default: ""
+  - id: scan_fine_span
+    label: Fine scan +-chips
+    dtype: int
+    default: 3
+
+inputs:
+  - domain: stream
+    dtype: complex
+
+outputs:
+  - domain: message
+    id: hits
+
+file_format: 1
+
+documentation: |-
+  Decodes LR-DSSS frames (beacon/probe-req tuned), emits PDUs on 'hits'.
+  Dynamically sizes payload per frame and optionally filters by substring (payload_hex_contains), emitting and advancing immediately on match.
